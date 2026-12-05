@@ -1,6 +1,7 @@
 # ps3pupextractor
 
-A self-contained **PS3 firmware update (PUP) unpacker** for Windows, with a GUI.
+A self-contained **PS3 firmware update (PUP) unpacker** for **Windows and Linux** (and
+macOS), with a GUI.
 
 It reproduces the full `pupexplode` pipeline from fail0verflow's *ps3tools* natively (no
 external tools, no key files) — split the `SCEUF` container, verify HMACs, decrypt every
@@ -17,11 +18,12 @@ single executable.
 - **Optional `dev_flash`** extraction (checkbox — it's large).
 - **Batch mode**: point it at a folder and it processes every `*.pup` into its own output
   folder.
-- Runs on the **.NET Framework 4.x** that ships with Windows — the `.exe` is tiny.
+- **Cross-platform**: one [Avalonia](https://avaloniaui.net/) GUI that runs on Windows,
+  Linux and macOS on **.NET 10**.
 
 ## Usage
 
-Double-click `ps3pupextractor_gui.exe`:
+Run `ps3pupextractor` (or `ps3pupextractor.exe` on Windows):
 
 1. Browse to (or drag-drop) a `PS3UPDAT.PUP`.
 2. Pick an output folder (auto-filled as `<name>_extracted`).
@@ -29,19 +31,21 @@ Double-click `ps3pupextractor_gui.exe`:
    split). **Include dev_flash** is optional.
 4. **Extract**, or use **Batch…** to process a whole folder of PUPs.
 
-A command-line container-splitter is also included as `ps3pupextractor.c` (build with any C
-compiler, e.g. `x86_64-w64-mingw32-gcc -O2 -o ps3pupextractor.exe ps3pupextractor.c`).
+A command-line container-splitter is also included under `cli/` (`ps3pupextractor.c`, builds
+with any C compiler — `make -C cli`, or `x86_64-w64-mingw32-gcc` for a Windows `.exe`).
 
 ## Build
 
-No .NET SDK required — just the compiler that ships with Windows:
+Requires the **.NET 10 SDK**.
 
-```
-build.cmd
-```
+| Platform    | Command                        | Output                              |
+|-------------|--------------------------------|-------------------------------------|
+| Linux/macOS | `./build.sh [linux-x64]`       | `publish/<rid>/ps3pupextractor`     |
+| Windows     | `build.cmd [win-x64]`          | `publish\<rid>\ps3pupextractor.exe` |
 
-(which calls `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`). GitHub Actions
-builds a Windows release on every `v*` tag (see `.github/workflows/release.yml`).
+Both produce a self-contained single file (no .NET install needed to run). Or just
+`dotnet run` for a quick launch. The native CLI builds with `make -C cli`. GitHub Actions
+builds Windows + Linux releases on every `v*` tag (see `.github/workflows/release.yml`).
 
 ## Credits & license
 

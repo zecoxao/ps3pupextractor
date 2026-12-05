@@ -1,5 +1,14 @@
-# build outputs
-ps3pupextractor_gui.exe
+# .NET build outputs
+bin/
+obj/
+publish/
+
+# native CLI binaries
+cli/ps3pupextractor
+cli/ps3pupextractor.exe
+*.o
+
+# misc
 *.pdb
-*.obj
 *.zip
+ps3pupextractor_gui.exe

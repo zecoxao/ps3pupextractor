@@ -1,7 +1,23 @@
 @echo off
-REM Build ps3pupextractor_gui.exe with the .NET Framework compiler (no SDK needed).
-set CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
-"%CSC%" /nologo /optimize+ /target:winexe /out:"%~dp0ps3pupextractor_gui.exe" ^
-  /r:System.dll /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
-  "%~dp0Sce.cs" "%~dp0Keys.cs" "%~dp0Explode.cs" "%~dp0Ps3PupExtractorGui.cs"
-echo done (exit %ERRORLEVEL%)
+REM Build the GUI (self-contained) on Windows. Requires the .NET 10 SDK.
+REM Optionally builds the native CLI if a C compiler is on PATH.
+setlocal
+cd /d "%~dp0"
+
+set RID=%1
+if "%RID%"=="" set RID=win-x64
+
+echo ==^> GUI (dotnet publish, %RID%)
+dotnet publish ps3pupextractor.csproj -c Release -r %RID% --self-contained true ^
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true ^
+  -o publish\%RID%
+if errorlevel 1 exit /b 1
+
+where gcc >nul 2>nul && (
+  echo ==^> CLI (gcc)
+  gcc -O2 -w -o cli\ps3pupextractor.exe cli\ps3pupextractor.c
+)
+
+echo.
+echo GUI  -^> publish\%RID%\ps3pupextractor.exe
+endlocal
